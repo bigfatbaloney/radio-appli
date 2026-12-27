@@ -1,0 +1,25 @@
+name: APK Android
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - run: npm ci
+      - run: npx expo prebuild --platform android --no-install
+      - run: cd android && ./gradlew assembleRelease
+      - run: cp android/app/build/outputs/apk/release/app-release.apk radio-bigfatbaloney.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: radio-bigfatbaloney, path: radio-bigfatbaloney.apk }
+      - run: gh release create "essai-${{ github.run_number }}" radio-bigfatbaloney.apk --prerelease --title "Essai ${{ github.run_number }}" --notes "Version d'essai"
+        env:
+          GH_TOKEN: ${{ github.token }}
