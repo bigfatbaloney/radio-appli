@@ -73,9 +73,8 @@ export default function App() {
   return (
     <View style={s.page}>
       <StatusBar barStyle="light-content" backgroundColor="#000" />
-      <Text style={s.nom}>Radio Bigfatbaloney</Text>
+      <Image source={require('./assets/mascottes.png')} style={s.mascottes} resizeMode="contain" accessibilityLabel="Radio Bigfatbaloney" />
       <Text style={s.slogan}>La musique du Saguenay–Lac-Saint-Jean, en tout temps.</Text>
-      <Image source={require('./assets/mascottes.png')} style={s.mascottes} resizeMode="contain" />
       <View style={s.ondes}>
         <Text style={s.etiquette}>{enDirect ? 'EN DIRECT' : 'EN ONDES'}</Text>
         <Text style={s.titre} numberOfLines={2}>{titre || '…'}</Text>
@@ -95,9 +94,8 @@ export default function App() {
 
 const s = StyleSheet.create({
   page: { flex: 1, backgroundColor: '#000', alignItems: 'center', justifyContent: 'center', padding: 24 },
-  nom: { color: '#fff', fontSize: 28, fontWeight: '900', textAlign: 'center' },
-  slogan: { color: '#bbb', marginTop: 6, textAlign: 'center' },
-  mascottes: { width: '100%', height: 200, marginVertical: 24 },
+  slogan: { color: '#bbb', marginBottom: 32, textAlign: 'center' },
+  mascottes: { width: '100%', height: 160, marginBottom: 12 },
   ondes: { alignItems: 'center', minHeight: 100 },
   etiquette: { color: '#888', fontSize: 12, letterSpacing: 3 },
   titre: { color: '#fff', fontSize: 20, fontWeight: '700', textAlign: 'center', marginTop: 8 },
