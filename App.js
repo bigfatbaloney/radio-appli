@@ -72,8 +72,8 @@ export default function App() {
 
   return (
     <View style={s.page}>
-      <StatusBar barStyle="light-content" backgroundColor="#000" />
-      <Image source={require('./assets/mascottes.png')} style={s.mascottes} resizeMode="contain" accessibilityLabel="Radio Bigfatbaloney" />
+      <StatusBar barStyle="light-content" backgroundColor="#0E0E10" />
+      <Image source={require('./assets/logo.png')} style={s.mascottes} resizeMode="contain" accessibilityLabel="Radio Bigfatbaloney" />
       <Text style={s.slogan}>La musique du Saguenay–Lac-Saint-Jean, en tout temps.</Text>
       <View style={s.ondes}>
         <Text style={s.etiquette}>{enDirect ? 'EN DIRECT' : 'EN ONDES'}</Text>
@@ -81,7 +81,7 @@ export default function App() {
         <Text style={s.artiste} numberOfLines={1}>{artiste}</Text>
       </View>
       <Pressable style={s.bouton} onPress={basculer} accessibilityRole="button">
-        {attente ? <ActivityIndicator color="#000" /> : <Text style={s.boutonTexte}>{status.playing ? 'PAUSE' : 'ÉCOUTER'}</Text>}
+        {attente ? <ActivityIndicator color="#fff" /> : <Text style={s.boutonTexte}>{status.playing ? 'PAUSE' : 'ÉCOUTER'}</Text>}
       </Pressable>
       <Text style={s.erreur}>{erreur}</Text>
       <View style={s.liens}>
@@ -93,15 +93,15 @@ export default function App() {
 }
 
 const s = StyleSheet.create({
-  page: { flex: 1, backgroundColor: '#000', alignItems: 'center', justifyContent: 'center', padding: 24 },
+  page: { flex: 1, backgroundColor: '#0E0E10', alignItems: 'center', justifyContent: 'center', padding: 24 },
   slogan: { color: '#bbb', marginBottom: 32, textAlign: 'center' },
-  mascottes: { width: '100%', height: 160, marginBottom: 12 },
+  mascottes: { width: '100%', height: 260, marginBottom: 4 },
   ondes: { alignItems: 'center', minHeight: 100 },
   etiquette: { color: '#888', fontSize: 12, letterSpacing: 3 },
   titre: { color: '#fff', fontSize: 20, fontWeight: '700', textAlign: 'center', marginTop: 8 },
   artiste: { color: '#ccc', fontSize: 16, marginTop: 4 },
-  bouton: { backgroundColor: '#fff', width: 220, height: 68, borderRadius: 34, alignItems: 'center', justifyContent: 'center', marginTop: 24 },
-  boutonTexte: { color: '#000', fontSize: 20, fontWeight: '900' },
+  bouton: { backgroundColor: '#C1121F', width: 220, height: 68, borderRadius: 34, alignItems: 'center', justifyContent: 'center', marginTop: 24 },
+  boutonTexte: { color: '#fff', fontSize: 20, fontWeight: '900' },
   erreur: { color: '#ff8a80', marginTop: 12, textAlign: 'center', minHeight: 20 },
   liens: { flexDirection: 'row', gap: 40, marginTop: 16 },
   lien: { color: '#fff', fontSize: 16, textDecorationLine: 'underline' },
