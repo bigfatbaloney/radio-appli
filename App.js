@@ -1,108 +1,61 @@
-import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Image, Linking, Pressable, Share, StatusBar, StyleSheet, Text, View } from 'react-native';
-import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
+import { ActivityIndicator, Image, Linking, Pressable, ScrollView, Share, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { useLecteur } from './useLecteur';
 
-const API = 'https://a2.asurahosting.com/api/nowplaying/bigfatbaloney';
-const SITE = 'https://bigfatbaloney.ca/#radio';
+const HORAIRE = 'https://bigfatbaloney.ca/#radio';
+const CONFIDENTIALITE = 'https://bigfatbaloney.ca/confidentialite-radio.html';
+const FOND = '#0E0E10';
+const ROUGE = '#C1121F';
 
-async function lireRadio() {
-  const r = await fetch(API);
-  if (!r.ok) throw new Error('API ' + r.status);
-  return r.json();
+const ouvrir = (url) => Linking.openURL(url).catch(() => {});
+
+function Lien({ titre, role = 'link', onPress }) {
+  return (
+    <Pressable onPress={onPress} accessibilityRole={role} style={s.zoneLien}>
+      <Text style={s.lien}>{titre}</Text>
+    </Pressable>
+  );
 }
 
 export default function App() {
-  const player = useAudioPlayer(null);
-  const status = useAudioPlayerStatus(player);
-  const [info, setInfo] = useState(null);
-  const [erreur, setErreur] = useState('');
-  const [demande, setDemande] = useState(false);
-  const flux = useRef(null);
-
-  const toune = info?.now_playing?.song;
-  const titre = toune?.title || toune?.text || '';
-  const artiste = toune?.artist || '';
-  const enDirect = info?.live?.is_live;
-  const meta = () => ({
-    title: titre || 'Radio Bigfatbaloney',
-    artist: artiste || 'La musique du Saguenay–Lac-Saint-Jean',
-    artworkUrl: toune?.art || undefined,
-  });
-
-  useEffect(() => {
-    setAudioModeAsync({ shouldPlayInBackground: true, interruptionMode: 'doNotMix', playsInSilentMode: true });
-    const charger = () => lireRadio().then(setInfo).catch(() => {});
-    charger();
-    const id = setInterval(charger, 15000);
-    return () => clearInterval(id);
-  }, []);
-
-  useEffect(() => {
-    if (status.playing) {
-      setDemande(false);
-      player.updateLockScreenMetadata(meta());
-    }
-  }, [status.playing, titre, artiste]);
-
-  async function basculer() {
-    setErreur('');
-    if (status.playing || demande) {
-      player.pause();
-      setDemande(false);
-      return;
-    }
-    setDemande(true);
-    try {
-      if (!flux.current) {
-        const d = info || (await lireRadio());
-        flux.current = d.station?.listen_url;
-      }
-      if (!flux.current) throw new Error('flux absent');
-      // On recharge à chaque départ pour revenir au direct, pas à l'endroit de la pause.
-      player.replace({ uri: flux.current });
-      player.setActiveForLockScreen(true, meta(), { isLiveStream: true, showSeekForward: false, showSeekBackward: false });
-      player.play();
-    } catch (e) {
-      setDemande(false);
-      setErreur('La radio ne répond pas. Vérifie ta connexion et réessaie.');
-    }
-  }
-
-  const attente = demande && !status.playing;
+  const { info, erreur, attente, joue, basculer } = useLecteur();
+  const action = attente ? 'Annuler' : joue ? 'Pause' : 'Écouter';
 
   return (
-    <View style={s.page}>
-      <StatusBar barStyle="light-content" backgroundColor="#0E0E10" />
-      <Image source={require('./assets/logo.png')} style={s.mascottes} resizeMode="contain" accessibilityLabel="Radio Bigfatbaloney" />
+    <ScrollView style={s.fond} contentContainerStyle={s.page}>
+      <StatusBar barStyle="light-content" backgroundColor={FOND} />
+      <Image source={require('./assets/logo.png')} style={s.logo} resizeMode="contain" accessibilityLabel="Radio Bigfatbaloney" />
       <Text style={s.slogan}>La musique du Saguenay–Lac-Saint-Jean, en tout temps.</Text>
-      <View style={s.ondes}>
-        <Text style={s.etiquette}>{enDirect ? 'EN DIRECT' : 'EN ONDES'}</Text>
-        <Text style={s.titre} numberOfLines={2}>{titre || '…'}</Text>
-        <Text style={s.artiste} numberOfLines={1}>{artiste}</Text>
+      <View style={s.ondes} accessible accessibilityLiveRegion="polite">
+        <Text style={s.etiquette}>{info?.enDirect ? 'EN DIRECT' : 'EN ONDES'}</Text>
+        <Text style={s.titre} numberOfLines={2}>{info?.titre || '…'}</Text>
+        <Text style={s.artiste} numberOfLines={1}>{info?.artiste}</Text>
       </View>
-      <Pressable style={s.bouton} onPress={basculer} accessibilityRole="button">
-        {attente ? <ActivityIndicator color="#fff" /> : <Text style={s.boutonTexte}>{status.playing ? 'PAUSE' : 'ÉCOUTER'}</Text>}
+      <Pressable style={s.bouton} onPress={basculer} accessibilityRole="button" accessibilityLabel={action} accessibilityState={{ busy: attente }}>
+        {attente ? <ActivityIndicator color="#fff" /> : <Text style={s.boutonTexte}>{action.toUpperCase()}</Text>}
       </Pressable>
-      <Text style={s.erreur}>{erreur}</Text>
+      <Text style={s.erreur} accessibilityLiveRegion="assertive">{erreur}</Text>
       <View style={s.liens}>
-        <Pressable onPress={() => Linking.openURL(SITE)}><Text style={s.lien}>Horaire</Text></Pressable>
-        <Pressable onPress={() => Share.share({ message: 'Écoute Radio Bigfatbaloney : ' + SITE })}><Text style={s.lien}>Partager</Text></Pressable>
+        <Lien titre="Horaire" onPress={() => ouvrir(HORAIRE)} />
+        <Lien titre="Partager" role="button" onPress={() => Share.share({ message: 'Écoute Radio Bigfatbaloney : ' + HORAIRE }).catch(() => {})} />
       </View>
-    </View>
+      <Lien titre="Confidentialité" onPress={() => ouvrir(CONFIDENTIALITE)} />
+    </ScrollView>
   );
 }
 
 const s = StyleSheet.create({
-  page: { flex: 1, backgroundColor: '#0E0E10', alignItems: 'center', justifyContent: 'center', padding: 24 },
-  slogan: { color: '#bbb', marginBottom: 32, textAlign: 'center' },
-  mascottes: { width: '100%', height: 260, marginBottom: 4 },
-  ondes: { alignItems: 'center', minHeight: 100 },
-  etiquette: { color: '#888', fontSize: 12, letterSpacing: 3 },
+  fond: { backgroundColor: FOND },
+  page: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', padding: 24, paddingVertical: 48 },
+  logo: { width: '100%', height: 240 },
+  slogan: { color: '#bbb', marginTop: 4, marginBottom: 28, textAlign: 'center' },
+  ondes: { alignItems: 'center', minHeight: 96 },
+  etiquette: { color: '#999', fontSize: 12, letterSpacing: 3 },
   titre: { color: '#fff', fontSize: 20, fontWeight: '700', textAlign: 'center', marginTop: 8 },
   artiste: { color: '#ccc', fontSize: 16, marginTop: 4 },
-  bouton: { backgroundColor: '#C1121F', width: 220, height: 68, borderRadius: 34, alignItems: 'center', justifyContent: 'center', marginTop: 24 },
+  bouton: { backgroundColor: ROUGE, minWidth: 220, minHeight: 68, paddingHorizontal: 24, borderRadius: 34, alignItems: 'center', justifyContent: 'center', marginTop: 24 },
   boutonTexte: { color: '#fff', fontSize: 20, fontWeight: '900' },
   erreur: { color: '#ff8a80', marginTop: 12, textAlign: 'center', minHeight: 20 },
-  liens: { flexDirection: 'row', gap: 40, marginTop: 16 },
+  liens: { flexDirection: 'row', gap: 24, marginTop: 8 },
+  zoneLien: { minHeight: 48, minWidth: 48, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 8 },
   lien: { color: '#fff', fontSize: 16, textDecorationLine: 'underline' },
 });

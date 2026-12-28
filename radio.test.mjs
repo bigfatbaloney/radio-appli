@@ -1,0 +1,44 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { adresseSure, chargerRadio, fluxCoupe, lireReponse } from './radio.js';
+
+test('refuse les adresses qui ne sont pas chez l’hébergeur en HTTPS', () => {
+  for (const u of ['http://a2.asurahosting.com/x', 'https://asurahosting.com.pirate.net/x',
+    'https://pirate.net/asurahosting.com/', 'https://a@pirate.net/', 'file:///etc/hosts', null, 42]) {
+    assert.equal(adresseSure(u), null, String(u));
+  }
+  assert.ok(adresseSure('https://a2.asurahosting.com/listen/x/radio.mp3'));
+  assert.ok(adresseSure('https://a2.asurahosting.com:8000/radio.mp3'));
+});
+
+test('une réponse vide ou bizarre ne fait rien planter', () => {
+  for (const d of [null, {}, { now_playing: { song: { title: 5 } } }]) {
+    assert.deepEqual(lireReponse(d), { titre: '', artiste: '', pochette: null, enDirect: false, flux: null });
+  }
+});
+
+test('lit la toune en ondes', () => {
+  const r = lireReponse({ now_playing: { song: { title: ' Titre ', artist: 'Band' } }, live: { is_live: true } });
+  assert.equal(r.titre, 'Titre');
+  assert.equal(r.artiste, 'Band');
+  assert.equal(r.enDirect, true);
+});
+
+test('une erreur du serveur est signalée', async () => {
+  await assert.rejects(chargerRadio(async () => ({ ok: false, status: 500 })), /500/);
+});
+
+test('abandonne quand le serveur ne répond pas', async () => {
+  const muet = (_, { signal }) => new Promise((_, non) => signal.addEventListener('abort', () => non(new Error('coupé'))));
+  await assert.rejects(chargerRadio(muet, 20), /coupé/);
+});
+
+test('on se rebranche après une coupure, pas après une pause', () => {
+  const base = { voulu: true, parti: true, essais: 0, joue: false, fini: false, etat: 'ready' };
+  assert.equal(fluxCoupe(base), false);
+  assert.equal(fluxCoupe({ ...base, etat: 'idle' }), true);
+  assert.equal(fluxCoupe({ ...base, fini: true }), true);
+  assert.equal(fluxCoupe({ ...base, parti: false, essais: 2, etat: 'idle' }), true);
+  assert.equal(fluxCoupe({ ...base, parti: false, etat: 'idle' }), false);
+  assert.equal(fluxCoupe({ ...base, voulu: false, etat: 'idle' }), false);
+});
