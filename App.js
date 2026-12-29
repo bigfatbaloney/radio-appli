@@ -1,4 +1,4 @@
-import { ActivityIndicator, Image, Linking, Pressable, ScrollView, Share, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Linking, Pressable, ScrollView, Share, StatusBar, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useLecteur } from './useLecteur';
 
 const HORAIRE = 'https://bigfatbaloney.ca/#radio';
@@ -18,12 +18,15 @@ function Lien({ titre, role = 'link', onPress }) {
 
 export default function App() {
   const { info, erreur, attente, joue, basculer } = useLecteur();
+  // Sur un petit écran, le logo rétrécit pour que les liens restent visibles.
+  const hauteurLogo = Math.max(120, Math.min(200, useWindowDimensions().height - 590));
   const action = attente ? 'Annuler' : joue ? 'Pause' : 'Écouter';
 
   return (
     <ScrollView style={s.fond} contentContainerStyle={s.page}>
       <StatusBar barStyle="light-content" backgroundColor={FOND} />
-      <Image source={require('./assets/logo.png')} style={s.logo} resizeMode="contain" accessibilityLabel="Radio Bigfatbaloney" />
+      <View style={s.centre}>
+      <Image source={require('./assets/logo.png')} style={[s.logo, { height: hauteurLogo }]} resizeMode="contain" accessibilityLabel="Radio Bigfatbaloney" />
       <Text style={s.slogan}>La musique du Saguenay–Lac-Saint-Jean, en tout temps.</Text>
       <View style={s.ondes} accessible accessibilityLiveRegion="polite">
         <Text style={s.etiquette}>{info?.enDirect ? 'EN DIRECT' : 'EN ONDES'}</Text>
@@ -44,30 +47,32 @@ export default function App() {
           ))}
         </View>
       )}
+      </View>
       <View style={s.liens}>
         <Lien titre="Horaire" onPress={() => ouvrir(HORAIRE)} />
         <Lien titre="Partager" role="button" onPress={() => Share.share({ message: 'Écoute Radio Bigfatbaloney : ' + HORAIRE }).catch(() => {})} />
+        <Lien titre="Confidentialité" onPress={() => ouvrir(CONFIDENTIALITE)} />
       </View>
-      <Lien titre="Confidentialité" onPress={() => ouvrir(CONFIDENTIALITE)} />
     </ScrollView>
   );
 }
 
 const s = StyleSheet.create({
   fond: { backgroundColor: FOND },
-  page: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', padding: 24, paddingVertical: 48 },
-  logo: { width: '100%', height: 200 },
-  slogan: { color: '#bbb', marginTop: 4, marginBottom: 28, textAlign: 'center' },
-  ondes: { alignItems: 'center', minHeight: 96 },
+  page: { flexGrow: 1, alignItems: 'center', paddingHorizontal: 24, paddingTop: 24, paddingBottom: 12 },
+  centre: { flexGrow: 1, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center' },
+  logo: { width: '100%' },
+  slogan: { color: '#bbb', marginTop: 8, marginBottom: 20, textAlign: 'center' },
+  ondes: { alignItems: 'center', minHeight: 88 },
   etiquette: { color: '#999', fontSize: 12, letterSpacing: 3 },
   titre: { color: '#fff', fontSize: 20, fontWeight: '700', textAlign: 'center', marginTop: 8 },
   artiste: { color: '#ccc', fontSize: 16, marginTop: 4 },
-  bouton: { backgroundColor: ROUGE, minWidth: 220, minHeight: 68, paddingHorizontal: 24, borderRadius: 34, alignItems: 'center', justifyContent: 'center', marginTop: 24 },
+  bouton: { backgroundColor: ROUGE, minWidth: 220, minHeight: 68, paddingHorizontal: 24, borderRadius: 34, alignItems: 'center', justifyContent: 'center', marginTop: 16 },
   boutonTexte: { color: '#fff', fontSize: 20, fontWeight: '900' },
-  erreur: { color: '#ff8a80', marginTop: 12, textAlign: 'center', minHeight: 20 },
-  dernieres: { alignSelf: 'stretch', alignItems: 'center', marginBottom: 8 },
-  ancienne: { color: '#bbb', fontSize: 14, marginTop: 6, textAlign: 'center' },
-  liens: { flexDirection: 'row', gap: 24, marginTop: 8 },
-  zoneLien: { minHeight: 48, minWidth: 48, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 8 },
-  lien: { color: '#fff', fontSize: 16, textDecorationLine: 'underline' },
+  erreur: { color: '#ff8a80', marginTop: 8, textAlign: 'center', minHeight: 20 },
+  dernieres: { alignSelf: 'stretch', alignItems: 'center', marginTop: 12, paddingTop: 16, borderTopWidth: 1, borderTopColor: '#2a2a2e' },
+  ancienne: { color: '#999', fontSize: 13, marginTop: 8, textAlign: 'center' },
+  liens: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: 16, marginTop: 8 },
+  zoneLien: { minHeight: 48, minWidth: 48, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 4 },
+  lien: { color: '#ccc', fontSize: 14, textDecorationLine: 'underline' },
 });
