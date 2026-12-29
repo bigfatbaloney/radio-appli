@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
-import { chargerRadio, fluxCoupe } from './radio';
+import { chargerRadio, fluxCoupe, pauseVolontaire } from './radio';
 
 const RAFRAICHIR = 15000;
 const ATTENTE_MAX = 45000;
@@ -18,6 +18,8 @@ export function useLecteur() {
   const parti = useRef(false); // le son a joué depuis le dernier départ
   const essais = useRef(0);
   const flux = useRef(null);
+  const lu = useRef(0); // dernière lecture de la toune en ondes
+  const relancer = useRef(null);
 
   const meta = useCallback(
     (i) => ({
@@ -36,19 +38,28 @@ export function useLecteur() {
     }).catch(() => {});
   }, []);
 
-  // Toune en ondes : seulement quand l'écran est ouvert ou que la radio joue.
+  const charger = useCallback(() => {
+    lu.current = Date.now();
+    chargerRadio().then(setInfo).catch(() => {});
+  }, []);
+
+  // Toune en ondes. Écran verrouillé, Android suspend les minuteries de React Native :
+  // on se sert alors des nouvelles que le lecteur envoie pendant qu'il joue.
   useEffect(() => {
-    const charger = () => chargerRadio().then(setInfo).catch(() => {});
     charger();
     const id = setInterval(() => {
-      if (AppState.currentState === 'active' || voulu.current) charger();
+      if (AppState.currentState === 'active') charger();
     }, RAFRAICHIR);
-    const abonnement = AppState.addEventListener('change', (etat) => etat === 'active' && charger());
+    const ecran = AppState.addEventListener('change', (etat) => etat === 'active' && charger());
+    const lecteur = player.addListener('playbackStatusUpdate', () => {
+      if (voulu.current && Date.now() - lu.current >= RAFRAICHIR) charger();
+    });
     return () => {
       clearInterval(id);
-      abonnement.remove();
+      ecran.remove();
+      lecteur.remove();
     };
-  }, []);
+  }, [charger, player]);
 
   useEffect(() => {
     if (parti.current) player.updateLockScreenMetadata(meta(info));
@@ -98,6 +109,13 @@ export function useLecteur() {
     }
   }, [status.playing]);
 
+  useEffect(() => {
+    if (pauseVolontaire({ parti: parti.current, joue: status.playing, etat: status.playbackState })) {
+      voulu.current = false;
+      setAttente(false);
+    }
+  }, [status.playing, status.playbackState]);
+
   // Coupure du flux : on se rebranche, de moins en moins vite.
   const coupe = fluxCoupe({
     voulu: voulu.current,
@@ -107,6 +125,7 @@ export function useLecteur() {
     fini: status.didJustFinish,
     etat: status.playbackState,
   });
+  relancer.current = partir;
   useEffect(() => {
     if (!coupe || !voulu.current) return undefined;
     if (essais.current >= ESSAIS_MAX) {
@@ -115,9 +134,14 @@ export function useLecteur() {
     }
     essais.current += 1;
     setAttente(true);
-    const id = setTimeout(partir, 2000 * essais.current);
+    // Premier essai sans minuterie, pour qu'il parte même écran verrouillé.
+    if (essais.current === 1) {
+      relancer.current();
+      return undefined;
+    }
+    const id = setTimeout(() => relancer.current(), 2000 * essais.current);
     return () => clearTimeout(id);
-  }, [coupe, arreter, partir]);
+  }, [coupe, arreter]);
 
   useEffect(() => {
     if (!attente) return undefined;
