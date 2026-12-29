@@ -2,12 +2,12 @@
   "expo": {
     "name": "Radio Bigfatbaloney",
     "slug": "radio-bigfatbaloney",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "android": {
       "package": "ca.bigfatbaloney.radio",
-      "versionCode": 5,
+      "versionCode": 6,
       "adaptiveIcon": {
         "backgroundColor": "#0E0E10",
         "foregroundImage": "./assets/adaptive.png"

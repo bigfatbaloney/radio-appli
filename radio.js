@@ -30,6 +30,18 @@ export function nettoyer(v) {
     .slice(0, 200);
 }
 
+// Les trois dernières tounes avant celle en ondes, la plus récente en premier.
+function historique(liste) {
+  if (!Array.isArray(liste)) return [];
+  return liste
+    .map((h) => ({
+      titre: nettoyer(h?.song?.title) || nettoyer(h?.song?.text),
+      artiste: nettoyer(h?.song?.artist),
+    }))
+    .filter((h) => h.titre)
+    .slice(0, 3);
+}
+
 export function lireReponse(data) {
   const toune = data?.now_playing?.song;
   return {
@@ -38,6 +50,7 @@ export function lireReponse(data) {
     pochette: adresseSure(toune?.art),
     enDirect: data?.live?.is_live === true,
     flux: adresseSure(data?.station?.listen_url),
+    dernieres: historique(data?.song_history),
   };
 }
 

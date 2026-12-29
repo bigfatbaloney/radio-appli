@@ -34,6 +34,16 @@ export default function App() {
         {attente ? <ActivityIndicator color="#fff" /> : <Text style={s.boutonTexte}>{action.toUpperCase()}</Text>}
       </Pressable>
       <Text style={s.erreur} accessibilityLiveRegion="assertive">{erreur}</Text>
+      {info?.dernieres.length > 0 && (
+        <View style={s.dernieres}>
+          <Text style={s.etiquette} accessibilityRole="header">DERNIÈREMENT</Text>
+          {info.dernieres.map((toune, i) => (
+            <Text key={i} style={s.ancienne} numberOfLines={1}>
+              {toune.artiste ? `${toune.artiste} – ${toune.titre}` : toune.titre}
+            </Text>
+          ))}
+        </View>
+      )}
       <View style={s.liens}>
         <Lien titre="Horaire" onPress={() => ouvrir(HORAIRE)} />
         <Lien titre="Partager" role="button" onPress={() => Share.share({ message: 'Écoute Radio Bigfatbaloney : ' + HORAIRE }).catch(() => {})} />
@@ -46,7 +56,7 @@ export default function App() {
 const s = StyleSheet.create({
   fond: { backgroundColor: FOND },
   page: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', padding: 24, paddingVertical: 48 },
-  logo: { width: '100%', height: 240 },
+  logo: { width: '100%', height: 200 },
   slogan: { color: '#bbb', marginTop: 4, marginBottom: 28, textAlign: 'center' },
   ondes: { alignItems: 'center', minHeight: 96 },
   etiquette: { color: '#999', fontSize: 12, letterSpacing: 3 },
@@ -55,6 +65,8 @@ const s = StyleSheet.create({
   bouton: { backgroundColor: ROUGE, minWidth: 220, minHeight: 68, paddingHorizontal: 24, borderRadius: 34, alignItems: 'center', justifyContent: 'center', marginTop: 24 },
   boutonTexte: { color: '#fff', fontSize: 20, fontWeight: '900' },
   erreur: { color: '#ff8a80', marginTop: 12, textAlign: 'center', minHeight: 20 },
+  dernieres: { alignSelf: 'stretch', alignItems: 'center', marginBottom: 8 },
+  ancienne: { color: '#bbb', fontSize: 14, marginTop: 6, textAlign: 'center' },
   liens: { flexDirection: 'row', gap: 24, marginTop: 8 },
   zoneLien: { minHeight: 48, minWidth: 48, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 8 },
   lien: { color: '#fff', fontSize: 16, textDecorationLine: 'underline' },

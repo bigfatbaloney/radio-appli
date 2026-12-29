@@ -1,6 +1,6 @@
 {
   "name": "radio-appli",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "main": "index.js",
   "dependencies": {
     "expo": "~58.1.5",

@@ -13,7 +13,7 @@ test('refuse les adresses qui ne sont pas chez l’hébergeur en HTTPS', () => {
 
 test('une réponse vide ou bizarre ne fait rien planter', () => {
   for (const d of [null, {}, { now_playing: { song: { title: 5 } } }]) {
-    assert.deepEqual(lireReponse(d), { titre: '', artiste: '', pochette: null, enDirect: false, flux: null });
+    assert.deepEqual(lireReponse(d), { titre: '', artiste: '', pochette: null, enDirect: false, flux: null, dernieres: [] });
   }
 });
 
@@ -58,4 +58,14 @@ test('une pause est reconnue, une coupure ne l’est pas', () => {
   assert.equal(pauseVolontaire({ parti: true, joue: false, etat: 'idle' }), false);
   assert.equal(pauseVolontaire({ parti: true, joue: false, etat: 'buffering' }), false);
   assert.equal(pauseVolontaire({ parti: false, joue: false, etat: 'ready' }), false);
+});
+
+test('garde les trois dernières tounes, nettoyées, sans les vides', () => {
+  const h = (title, artist) => ({ song: { title, artist } });
+  const r = lireReponse({ song_history: [h('L\u0092un', 'A'), null, h('', 'B'), h('Deux', 'B'), h('Trois'), h('Quatre', 'D')] });
+  assert.deepEqual(r.dernieres, [
+    { titre: "L'un", artiste: 'A' },
+    { titre: 'Deux', artiste: 'B' },
+    { titre: 'Trois', artiste: '' },
+  ]);
 });
