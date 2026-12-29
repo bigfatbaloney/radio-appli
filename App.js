@@ -19,7 +19,7 @@ function Lien({ titre, role = 'link', onPress }) {
 export default function App() {
   const { info, erreur, attente, joue, basculer } = useLecteur();
   // Sur un petit écran, le logo rétrécit pour que les liens restent visibles.
-  const hauteurLogo = Math.max(120, Math.min(200, useWindowDimensions().height - 590));
+  const hauteurLogo = Math.max(170, Math.min(310, useWindowDimensions().height - 490));
   const action = attente ? 'Annuler' : joue ? 'Pause' : 'Écouter';
 
   return (
@@ -27,9 +27,8 @@ export default function App() {
       <StatusBar barStyle="light-content" backgroundColor={FOND} />
       <View style={s.centre}>
       <Image source={require('./assets/logo.png')} style={[s.logo, { height: hauteurLogo }]} resizeMode="contain" accessibilityLabel="Radio Bigfatbaloney" />
-      <Text style={s.slogan}>La musique du Saguenay–Lac-Saint-Jean, en tout temps.</Text>
       <View style={s.ondes} accessible accessibilityLiveRegion="polite">
-        <Text style={s.etiquette}>{info?.enDirect ? 'EN DIRECT' : 'EN ONDES'}</Text>
+        {info?.enDirect && <Text style={s.direct}>EN DIRECT</Text>}
         <Text style={s.titre} numberOfLines={2}>{info?.titre || '…'}</Text>
         <Text style={s.artiste} numberOfLines={1}>{info?.artiste}</Text>
       </View>
@@ -37,16 +36,14 @@ export default function App() {
         {attente ? <ActivityIndicator color="#fff" /> : <Text style={s.boutonTexte}>{action.toUpperCase()}</Text>}
       </Pressable>
       <Text style={s.erreur} accessibilityLiveRegion="assertive">{erreur}</Text>
-      {info?.dernieres.length > 0 && (
-        <View style={s.dernieres}>
-          <Text style={s.etiquette} accessibilityRole="header">DERNIÈREMENT</Text>
-          {info.dernieres.map((toune, i) => (
-            <Text key={i} style={s.ancienne} numberOfLines={1}>
-              {toune.artiste ? `${toune.artiste} – ${toune.titre}` : toune.titre}
-            </Text>
-          ))}
-        </View>
-      )}
+      </View>
+      <View style={s.panneau}>
+        <Text style={s.etiquette}>AVANT ÇA</Text>
+        {info?.dernieres.map((toune, i) => (
+          <Text key={i} style={s.ancienne} numberOfLines={1}>
+            {toune.artiste ? `${toune.artiste} – ${toune.titre}` : toune.titre}
+          </Text>
+        ))}
       </View>
       <View style={s.liens}>
         <Lien titre="Horaire" onPress={() => ouvrir(HORAIRE)} />
@@ -62,17 +59,18 @@ const s = StyleSheet.create({
   page: { flexGrow: 1, alignItems: 'center', paddingHorizontal: 24, paddingTop: 24, paddingBottom: 12 },
   centre: { flexGrow: 1, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center' },
   logo: { width: '100%' },
-  slogan: { color: '#bbb', marginTop: 8, marginBottom: 20, textAlign: 'center' },
+  direct: { color: '#ff5a66', fontSize: 12, letterSpacing: 3, fontWeight: '700' },
   ondes: { alignItems: 'center', minHeight: 88 },
   etiquette: { color: '#999', fontSize: 12, letterSpacing: 3 },
   titre: { color: '#fff', fontSize: 20, fontWeight: '700', textAlign: 'center', marginTop: 8 },
   artiste: { color: '#ccc', fontSize: 16, marginTop: 4 },
-  bouton: { backgroundColor: ROUGE, minWidth: 220, minHeight: 68, paddingHorizontal: 24, borderRadius: 34, alignItems: 'center', justifyContent: 'center', marginTop: 16 },
+  bouton: { backgroundColor: ROUGE, minWidth: 220, minHeight: 68, paddingHorizontal: 24, borderRadius: 34, alignItems: 'center', justifyContent: 'center', marginTop: 20 },
   boutonTexte: { color: '#fff', fontSize: 20, fontWeight: '900' },
   erreur: { color: '#ff8a80', marginTop: 8, textAlign: 'center', minHeight: 20 },
-  dernieres: { alignSelf: 'stretch', alignItems: 'center', marginTop: 12, paddingTop: 16, borderTopWidth: 1, borderTopColor: '#2a2a2e' },
-  ancienne: { color: '#999', fontSize: 13, marginTop: 8, textAlign: 'center' },
+  dernieres: { alignSelf: 'stretch', alignItems: 'center' },
+  panneau: { alignSelf: 'stretch', alignItems: 'center', backgroundColor: '#17171a', borderRadius: 16, padding: 12 },
+  ancienne: { color: '#8a8a90', fontSize: 13, marginTop: 6, textAlign: 'center' },
   liens: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: 16, marginTop: 8 },
   zoneLien: { minHeight: 48, minWidth: 48, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 4 },
-  lien: { color: '#ccc', fontSize: 14, textDecorationLine: 'underline' },
+  lien: { color: '#aaa', fontSize: 14 },
 });
